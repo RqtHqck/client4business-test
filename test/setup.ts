@@ -1,3 +1,4 @@
+import { Status } from "@prisma/client";
 import { PrismaService } from "../src/prisma/prisma.service";
 
 export async function createRequestWithReviewers(
@@ -10,7 +11,7 @@ export async function createRequestWithReviewers(
         title: string;
         description?: string;
         createdBy: string;
-        status?: string;
+        status?: Status;
         idempotencyKey?: string;
         reviewers: string[];
     },
@@ -24,7 +25,7 @@ export async function createRequestWithReviewers(
             title: data.title,
             description: data.description,
             createdBy: data.createdBy,
-            status: (data.status || "pending") as any,
+            status: data.status || Status.pending,
             idempotencyKey: data.idempotencyKey,
         },
     });

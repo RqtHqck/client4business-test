@@ -1,74 +1,115 @@
 # Approval Service
 
-Сервис согласования контента для публикаций, сценариев и др.
+Сервис согласования контента (публикации, сценарии, правки и внешние источники).
+
+## Функциональность
+
+- Создание заявки на согласование с указанием ревьюеров.
+- Получение списка заявок в рамках одного workspace.
+- Получение деталей одной заявки.
+- Согласование (`approve`), отклонение (`reject`) или отмена (`cancel`) заявки.
+- Идемпотентность создания через заголовок `Idempotency-Key`.
+- Аудит всех решений в таблице `approval_decisions`.
+- Заглушка авторизации через заголовки (для локальной разработки).
+
+## Технологии
+
+- Node.js 18+, NestJS, Prisma ORM, PostgreSQL, Docker.
 
 ## Запуск
 
 ### Требования
 
 - Node.js 18+
-- Docker & Docker Compose
+- Docker & Docker Compose (рекомендуется)
 
 ### Локальный запуск с Docker
 
-1. Клонировать репозиторий
-2. Создать `.env` из `.env.example`
-3. Выполнить:
+1. Клонируйте репозиторий.
+2. Скопируйте `.env.example` в `.env` и при необходимости отредактируйте.
+3. Выполните:
 
 ```bash
 docker-compose up --build
-```
-
-Сервис будет доступен на http://localhost:3000.
+Сервис будет доступен по адресу: http://localhost:3000.
 
 Локальный запуск без Docker
-Установить зависимости: npm install
+Установите зависимости:
 
-Запустить PostgreSQL и настроить DATABASE_URL в .env
+bash
+npm install
+Запустите PostgreSQL и настройте DATABASE_URL в .env.
 
-Выполнить миграции: npm run migrate:dev
+Выполните миграции:
 
-Запустить: npm run start:dev
+bash
+npm run migrate:dev
+Запустите сервис в режиме разработки:
 
+bash
+npm run start:dev
 API
-Все эндпоинты (кроме /health и /ready) требуют авторизации через заголовки:
+Все эндпоинты (кроме /health и /ready) требуют авторизационных заголовков.
 
-X-User-Id: идентификатор пользователя (строка)
+Заголовки авторизации (заглушка)
+Заголовок	Описание
+X-User-Id	Идентификатор пользователя (строка)
+X-Workspace-Id	Идентификатор рабочего пространства (строка)
+X-Actions	Список действий через запятую, например: approval:read,approval:create
+Действия:
 
-X-Workspace-Id: идентификатор рабочего пространства (строка)
+approval:read — чтение заявок
 
-X-Actions: список действий через запятую, например approval:read,approval:create
+approval:create — создание заявки
 
-Для идемпотентности при создании можно передавать заголовок Idempotency-Key.
+approval:decide — approve / reject
+
+approval:cancel — cancel
+
+Идемпотентность
+При создании заявки можно передать заголовок Idempotency-Key. Повторный запрос с тем же ключом вернёт существующую заявку (без дублирования).
 
 Эндпоинты
-GET /health – проверка работоспособности
+Метод	Путь	Описание
+GET	/health	Проверка работоспособности
+GET	/ready	Проверка готовности (зависимости)
+POST	/api/v1/workspaces/{workspace_id}/approval-requests	Создать заявку
+GET	/api/v1/workspaces/{workspace_id}/approval-requests	Список заявок в workspace
+GET	/api/v1/workspaces/{workspace_id}/approval-requests/{request_id}	Получить заявку по ID
+POST	/api/v1/workspaces/{workspace_id}/approval-requests/{request_id}/approve	Согласовать
+POST	/api/v1/workspaces/{workspace_id}/approval-requests/{request_id}/reject	Отклонить
+POST	/api/v1/workspaces/{workspace_id}/approval-requests/{request_id}/cancel	Отменить
+Примеры тел запросов
+Создание заявки:
 
-GET /ready – проверка готовности
+json
+{
+  "sourceType": "publication",
+  "sourceId": "pub_123",
+  "title": "Instagram reel draft",
+  "description": "Needs final approval",
+  "reviewerUserIds": ["usr_1", "usr_2"]
+}
+Approve:
 
-POST /api/v1/workspaces/{workspace_id}/approval-requests – создать заявку
+json
+{ "comment": "Approved" }
+Reject:
 
-GET /api/v1/workspaces/{workspace_id}/approval-requests – список заявок
+json
+{ "reason": "Brand tone is wrong" }
+Cancel:
 
-GET /api/v1/workspaces/{workspace_id}/approval-requests/{request_id} – получить заявку
+json
+{ "reason": "Draft was removed" }
+Тестирование
+Запуск E2E-тестов:
 
-POST /api/v1/workspaces/{workspace_id}/approval-requests/{request_id}/approve – согласовать
+bash
+npm run test:e2e
+Внимание: тесты используют ту же БД, что и разработка. Для изоляции рекомендуется настроить отдельную тестовую БД (например, SQLite в памяти).
 
-POST /api/v1/workspaces/{workspace_id}/approval-requests/{request_id}/reject – отклонить
+Дизайн и архитектура
+Подробнее в DESIGN.md.
 
-POST /api/v1/workspaces/{workspace_id}/approval-requests/{request_id}/cancel – отменить
-
-Примеры тел запросов приведены в ТЗ.
-
-Дизайн
-См. DESIGN.md
-
-text
-
----
-
-## 5. DESIGN.md
-
-```markdown
-# DESIGN.md
 ```

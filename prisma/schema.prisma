@@ -27,6 +27,7 @@ model ApprovalRequest {
   @@index([workspaceId])
   @@index([status])
   @@index([workspaceId, status])
+  @@index([workspaceId, sourceType, sourceId])
 }
 
 model ApprovalReviewer {

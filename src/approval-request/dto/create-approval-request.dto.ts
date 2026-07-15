@@ -4,6 +4,8 @@ import {
     IsArray,
     IsOptional,
     IsNotEmpty,
+    ArrayMinSize,
+    MaxLength,
 } from "class-validator";
 
 export enum SourceType {
@@ -23,14 +25,17 @@ export class CreateApprovalRequestDto {
 
     @IsString()
     @IsNotEmpty()
+    @MaxLength(255)
     title!: string;
 
     @IsString()
     @IsOptional()
+    @MaxLength(1000)
     description?: string;
 
     @IsArray()
     @IsString({ each: true })
     @IsNotEmpty({ each: true })
+    @ArrayMinSize(1)
     reviewerUserIds!: string[];
 }

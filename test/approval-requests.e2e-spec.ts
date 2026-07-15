@@ -455,6 +455,27 @@ describe("Approval Requests (e2e)", () => {
                 .send({ reason: "again" })
                 .expect(400);
         });
+
+        it("should not allow approve after reject", async () => {
+            await request(app.getHttpServer())
+                .post(
+                    `/api/v1/workspaces/${workspaceId}/approval-requests/${requestId}/reject`,
+                )
+                .set(authHeaders())
+                .send({ reason: "Rejected" })
+                .expect(200);
+
+            await request(app.getHttpServer())
+                .post(
+                    `/api/v1/workspaces/${workspaceId}/approval-requests/${requestId}/approve`,
+                )
+                .set(authHeaders())
+                .send({ comment: "Try to approve" })
+                .expect(400)
+                .expect((res) => {
+                    expect(res.body.message).toContain("already rejected");
+                });
+        });
     });
 
     describe("POST /api/v1/workspaces/:workspace_id/approval-requests/:request_id/cancel", () => {
