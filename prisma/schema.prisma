@@ -1,0 +1,78 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model ApprovalRequest {
+  id              String          @id @default(uuid())
+  workspaceId     String          @map("workspace_id")
+  sourceType      SourceType      @map("source_type")
+  sourceId        String          @map("source_id")
+  title           String
+  description     String?
+  status          Status          @default(pending)
+  createdBy       String          @map("created_by")
+  createdAt       DateTime        @default(now()) @map("created_at")
+  updatedAt       DateTime        @updatedAt @map("updated_at")
+  idempotencyKey  String?         @unique @map("idempotency_key")
+
+  reviewers       ApprovalReviewer[]
+  decisions       ApprovalDecision[]
+
+  @@map("approval_requests")
+  @@index([workspaceId])
+  @@index([status])
+  @@index([workspaceId, status])
+}
+
+model ApprovalReviewer {
+  id          String   @id @default(uuid())
+  requestId   String   @map("request_id")
+  userId      String   @map("user_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  request     ApprovalRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@map("approval_reviewers")
+  @@unique([requestId, userId])   // предотвращаем дубли
+  @@index([requestId])
+  @@index([userId])
+}
+
+model ApprovalDecision {
+  id              String          @id @default(uuid())
+  requestId       String          @map("request_id")
+  action          DecisionAction
+  userId          String          @map("user_id")
+  commentOrReason String?         @map("comment_or_reason")
+  createdAt       DateTime        @default(now()) @map("created_at")
+
+  request         ApprovalRequest @relation(fields: [requestId], references: [id])
+
+  @@map("approval_decisions")
+  @@index([requestId])
+}
+
+enum SourceType {
+  publication
+  scenario
+  edit
+  external
+}
+
+enum Status {
+  pending
+  approved
+  rejected
+  cancelled
+}
+
+enum DecisionAction {
+  approve
+  reject
+  cancel
+}
