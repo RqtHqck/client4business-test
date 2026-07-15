@@ -1,115 +1,176 @@
-# Approval Service
+# approval-service
 
-Сервис согласования контента (публикации, сценарии, правки и внешние источники).
+Сервис согласования контента перед публикацией.
 
-## Функциональность
+Реализован как отдельный backend-сервис согласно требованиям тестового задания.
 
-- Создание заявки на согласование с указанием ревьюеров.
-- Получение списка заявок в рамках одного workspace.
-- Получение деталей одной заявки.
-- Согласование (`approve`), отклонение (`reject`) или отмена (`cancel`) заявки.
-- Идемпотентность создания через заголовок `Idempotency-Key`.
-- Аудит всех решений в таблице `approval_decisions`.
-- Заглушка авторизации через заголовки (для локальной разработки).
+---
 
-## Технологии
+# Используемый стек
 
-- Node.js 18+, NestJS, Prisma ORM, PostgreSQL, Docker.
+- NestJS
+- TypeScript
+- Prisma ORM
+- PostgreSQL
+- Docker
+- Jest
+- Supertest
 
-## Запуск
+---
 
-### Требования
+# Реализованные возможности
 
-- Node.js 18+
-- Docker & Docker Compose (рекомендуется)
+- создание заявки на согласование;
+- получение списка заявок;
+- получение одной заявки;
+- согласование заявки;
+- отклонение заявки;
+- отмена заявки;
+- изоляция данных по Workspace;
+- поддержка идемпотентности;
+- журнал принятых решений;
+- подготовка к интеграции через события;
+- заглушка авторизации;
+- миграции Prisma;
+- Docker;
+- автоматические e2e тесты.
 
-### Локальный запуск с Docker
+---
 
-1. Клонируйте репозиторий.
-2. Скопируйте `.env.example` в `.env` и при необходимости отредактируйте.
-3. Выполните:
+# Запуск проекта
 
-```bash
-docker-compose up --build
-Сервис будет доступен по адресу: http://localhost:3000.
+## Через Docker
 
-Локальный запуск без Docker
-Установите зависимости:
+<pre class="overflow-visible! px-0!" data-start="1382" data-end="1441"><div class="relative w-full mt-4 mb-1"><div class=""><div class="contents"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="relative h-full w-full border-radius-3xl bg-(--code-block-surface) corner-superellipse/1.1 overflow-clip rounded-3xl [--code-block-surface:var(--bg-elevated-secondary)] dark:[--code-block-surface:var(--composer-surface-primary)] lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class=""><div class="relative"><div class=""><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span class="ͼl">cp</span><span> .env.example .env
 
-bash
-npm install
-Запустите PostgreSQL и настройте DATABASE_URL в .env.
+docker compose up </span><span class="ͼn">--build</span></code></pre></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></div></div></div></pre>
 
-Выполните миграции:
+После запуска выполнить миграции:
 
-bash
-npm run migrate:dev
-Запустите сервис в режиме разработки:
+<pre class="overflow-visible! px-0!" data-start="1478" data-end="1515"><div class="relative w-full mt-4 mb-1"><div class=""><div class="contents"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="relative h-full w-full border-radius-3xl bg-(--code-block-surface) corner-superellipse/1.1 overflow-clip rounded-3xl [--code-block-surface:var(--bg-elevated-secondary)] dark:[--code-block-surface:var(--composer-surface-primary)] lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class=""><div class="relative"><div class=""><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span>npx prisma migrate deploy</span></code></pre></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></div></div></div></pre>
 
-bash
-npm run start:dev
-API
-Все эндпоинты (кроме /health и /ready) требуют авторизационных заголовков.
+---
 
-Заголовки авторизации (заглушка)
-Заголовок	Описание
-X-User-Id	Идентификатор пользователя (строка)
-X-Workspace-Id	Идентификатор рабочего пространства (строка)
-X-Actions	Список действий через запятую, например: approval:read,approval:create
-Действия:
+## Локальный запуск
 
-approval:read — чтение заявок
+<pre class="overflow-visible! px-0!" data-start="1543" data-end="1585"><div class="relative w-full mt-4 mb-1"><div class=""><div class="contents"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="relative h-full w-full border-radius-3xl bg-(--code-block-surface) corner-superellipse/1.1 overflow-clip rounded-3xl [--code-block-surface:var(--bg-elevated-secondary)] dark:[--code-block-surface:var(--composer-surface-primary)] lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class=""><div class="relative"><div class=""><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span class="ͼl">npm</span><span> install
 
-approval:create — создание заявки
+</span><span class="ͼl">npm</span><span> run </span><span class="ͼl">start</span><span>:dev</span></code></pre></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></div></div></div></pre>
 
-approval:decide — approve / reject
+---
 
-approval:cancel — cancel
+# Запуск тестов
 
-Идемпотентность
-При создании заявки можно передать заголовок Idempotency-Key. Повторный запрос с тем же ключом вернёт существующую заявку (без дублирования).
+Постман коллекция находится в папке tests
 
-Эндпоинты
-Метод	Путь	Описание
-GET	/health	Проверка работоспособности
-GET	/ready	Проверка готовности (зависимости)
-POST	/api/v1/workspaces/{workspace_id}/approval-requests	Создать заявку
-GET	/api/v1/workspaces/{workspace_id}/approval-requests	Список заявок в workspace
-GET	/api/v1/workspaces/{workspace_id}/approval-requests/{request_id}	Получить заявку по ID
-POST	/api/v1/workspaces/{workspace_id}/approval-requests/{request_id}/approve	Согласовать
-POST	/api/v1/workspaces/{workspace_id}/approval-requests/{request_id}/reject	Отклонить
-POST	/api/v1/workspaces/{workspace_id}/approval-requests/{request_id}/cancel	Отменить
-Примеры тел запросов
-Создание заявки:
+Запустить e2e тесты
 
-json
-{
-  "sourceType": "publication",
-  "sourceId": "pub_123",
-  "title": "Instagram reel draft",
-  "description": "Needs final approval",
-  "reviewerUserIds": ["usr_1", "usr_2"]
-}
-Approve:
+<pre class="overflow-visible! px-0!" data-start="1654" data-end="1682"><div class="relative w-full mt-4 mb-1"><div class=""><div class="contents"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="relative h-full w-full border-radius-3xl bg-(--code-block-surface) corner-superellipse/1.1 overflow-clip rounded-3xl [--code-block-surface:var(--bg-elevated-secondary)] dark:[--code-block-surface:var(--composer-surface-primary)] lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class=""><div class="relative"><div class=""><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span class="ͼl">npm</span><span> run test:e2e</span></code></pre></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></div></div></div></pre>
 
-json
-{ "comment": "Approved" }
-Reject:
+---
 
-json
-{ "reason": "Brand tone is wrong" }
-Cancel:
+# Проверка работоспособности
 
-json
-{ "reason": "Draft was removed" }
-Тестирование
-Запуск E2E-тестов:
+<pre class="overflow-visible! px-0!" data-start="1719" data-end="1754"><div class="relative w-full mt-4 mb-1"><div class=""><div class="contents"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="relative h-full w-full border-radius-3xl bg-(--code-block-surface) corner-superellipse/1.1 overflow-clip rounded-3xl [--code-block-surface:var(--bg-elevated-secondary)] dark:[--code-block-surface:var(--composer-surface-primary)] lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class=""><div class="relative"><div class=""><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span>GET /health
 
-bash
-npm run test:e2e
-Внимание: тесты используют ту же БД, что и разработка. Для изоляции рекомендуется настроить отдельную тестовую БД (например, SQLite в памяти).
+GET /ready</span></code></pre></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></div></div></div></pre>
 
-Дизайн и архитектура
-Подробнее в DESIGN.md.
+Ответ
 
-```
+<pre class="overflow-visible! px-0!" data-start="1763" data-end="1797"><div class="relative w-full mt-4 mb-1"><div class=""><div class="contents"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="relative h-full w-full border-radius-3xl bg-(--code-block-surface) corner-superellipse/1.1 overflow-clip rounded-3xl [--code-block-surface:var(--bg-elevated-secondary)] dark:[--code-block-surface:var(--composer-surface-primary)] lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class=""><div class="relative"><div class=""><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span>{
+    "status": </span><span class="ͼk">"ok"</span><span>
+}</span></code></pre></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></div></div></div></pre>
+
+---
+
+# Авторизация
+
+Для локального запуска используется упрощенная auth-заглушка.
+
+Авторизация выполняется через HTTP-заголовки.
+
+Обязательные заголовки:
+
+
+| Заголовок | Описание                                    |
+| ------------------ | --------------------------------------------------- |
+| X-Workspace-Id     | Workspace пользователя                  |
+| X-User-Id          | Идентификатор пользователя |
+| X-Actions          | Список разрешений                   |
+
+Пример
+
+<pre class="overflow-visible! px-0!" data-start="2141" data-end="2265"><div class="relative w-full mt-4 mb-1"><div class=""><div class="contents"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="relative h-full w-full border-radius-3xl bg-(--code-block-surface) corner-superellipse/1.1 overflow-clip rounded-3xl [--code-block-surface:var(--bg-elevated-secondary)] dark:[--code-block-surface:var(--composer-surface-primary)] lxnfua_clipPathFallback"><div class="pointer-events-none absolute inset-x-4 top-12 bottom-4"><div class="pointer-events-none sticky z-40 shrink-0 z-1!"><div class="sticky bg-token-border-light"></div></div></div><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class=""><div class="relative"><div class=""><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span>X-Workspace-Id: ws_1
+
+X-User-Id: usr_1
+
+X-Actions:
+approval:create,approval:read,approval:decide,approval:cancel</span></code></pre></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></div></div></div></pre>
+
+---
+
+# Поддерживаемые разрешения
+
+
+| Permission      | Назначение          |
+| --------------- | ----------------------------- |
+| approval:create | создание заявок |
+| approval:read   | чтение                  |
+| approval:decide | approve/reject                |
+| approval:cancel | отмена                  |
+
+---
+
+# Идемпотентность
+
+Создание заявки поддерживает заголовок
+
+<pre class="overflow-visible! px-0!" data-start="2557" data-end="2580"><div class="relative w-full mt-4 mb-1"><div class=""><div class="contents"><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-(--code-block-surface) corner-superellipse/1.1 overflow-clip rounded-3xl [--code-block-surface:var(--bg-elevated-secondary)] dark:[--code-block-surface:var(--composer-surface-primary)] lxnfua_clipPathFallback"><div class="pointer-events-none absolute end-1.5 top-1 z-2 md:end-2 md:top-1"></div><div class="relative"><div class="pe-11 pt-3"><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span>Idempotency-Key</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></div></pre>
+
+Повторный запрос с тем же ключом не создает новую запись, а возвращает уже существующую заявку.
+
+---
+
+# API
+
+
+| Метод | Endpoint                                                         |
+| ---------- | ---------------------------------------------------------------- |
+| GET        | /health                                                          |
+| GET        | /ready                                                           |
+| POST       | /api/v1/workspaces/{workspace_id}/approval-requests              |
+| GET        | /api/v1/workspaces/{workspace_id}/approval-requests              |
+| GET        | /api/v1/workspaces/{workspace_id}/approval-requests/{request_id} |
+| POST       | /approve                                                         |
+| POST       | /reject                                                          |
+| POST       | /cancel                                                          |
+
+---
+
+# Структура проекта
+
+<pre class="overflow-visible! px-0!" data-start="3054" data-end="3128"><div class="relative w-full mt-4 mb-1"><div class=""><div class="contents"><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-(--code-block-surface) corner-superellipse/1.1 overflow-clip rounded-3xl [--code-block-surface:var(--bg-elevated-secondary)] dark:[--code-block-surface:var(--composer-surface-primary)] lxnfua_clipPathFallback"><div class="pointer-events-none absolute end-1.5 top-1 z-2 md:end-2 md:top-1"></div><div class="relative"><div class="pe-11 pt-3"><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼd ͼr"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span>src
+
+ approval-request/
+ auth/
+ events/
+ prisma/
+ health/
+
+main.ts</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></div></pre>
+
+---
+
+# Безопасность
+
+В соответствии с требованиями задания сервис **не возвращает**:
+
+- секреты;
+- токены;
+- email;
+- signed URL;
+- provider payload;
+- storage keys;
+- provider URLs.
+
+Эти данные также не публикуются в событиях и логах.

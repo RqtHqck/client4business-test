@@ -1,0 +1,324 @@
+{
+    "info": {
+        "name": "Approval Service",
+        "_postman_id": "4d17b786-f5c0-43c5-a09d-6d4f0e0a0001",
+        "description": "Postman collection for Approval Service",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+        {
+            "key": "baseUrl",
+            "value": "http://localhost:3000"
+        },
+        {
+            "key": "workspaceId",
+            "value": "ws_test"
+        },
+        {
+            "key": "requestId",
+            "value": ""
+        },
+        {
+            "key": "idempotencyKey",
+            "value": "approval-request-001"
+        }
+    ],
+    "item": [
+        {
+            "name": "Health",
+            "item": [
+                {
+                    "name": "GET /health",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{baseUrl}}/health"
+                    }
+                },
+                {
+                    "name": "GET /ready",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{baseUrl}}/ready"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Approval Requests",
+            "item": [
+                {
+                    "name": "Create Request",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test('Created', function () {",
+                                    "    pm.response.to.have.status(201);",
+                                    "});",
+                                    "var json = pm.response.json();",
+                                    "pm.collectionVariables.set('requestId', json.id);"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "X-User-Id",
+                                "value": "user_admin"
+                            },
+                            {
+                                "key": "X-Workspace-Id",
+                                "value": "{{workspaceId}}"
+                            },
+                            {
+                                "key": "X-Actions",
+                                "value": "approval:create,approval:read,approval:decide,approval:cancel"
+                            },
+                            {
+                                "key": "Idempotency-Key",
+                                "value": "{{idempotencyKey}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"sourceType\": \"publication\",\n  \"sourceId\": \"pub-100\",\n  \"title\": \"New Article\",\n  \"description\": \"Please approve\",\n  \"reviewerUserIds\": [\"user2\", \"user3\"]\n}"
+                        },
+                        "url": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/approval-requests"
+                    }
+                },
+                {
+                    "name": "Create Request (same Idempotency-Key)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "X-User-Id",
+                                "value": "user_admin"
+                            },
+                            {
+                                "key": "X-Workspace-Id",
+                                "value": "{{workspaceId}}"
+                            },
+                            {
+                                "key": "X-Actions",
+                                "value": "approval:create,approval:read,approval:decide,approval:cancel"
+                            },
+                            {
+                                "key": "Idempotency-Key",
+                                "value": "{{idempotencyKey}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"sourceType\": \"publication\",\n  \"sourceId\": \"pub-100\",\n  \"title\": \"New Article\",\n  \"description\": \"Please approve\",\n  \"reviewerUserIds\": [\"user2\", \"user3\"]\n}"
+                        },
+                        "url": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/approval-requests"
+                    }
+                },
+                {
+                    "name": "List Requests",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "X-User-Id",
+                                "value": "user_admin"
+                            },
+                            {
+                                "key": "X-Workspace-Id",
+                                "value": "{{workspaceId}}"
+                            },
+                            {
+                                "key": "X-Actions",
+                                "value": "approval:read"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/approval-requests"
+                    }
+                },
+                {
+                    "name": "Get Request",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "X-User-Id",
+                                "value": "user_admin"
+                            },
+                            {
+                                "key": "X-Workspace-Id",
+                                "value": "{{workspaceId}}"
+                            },
+                            {
+                                "key": "X-Actions",
+                                "value": "approval:read"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/approval-requests/{{requestId}}"
+                    }
+                },
+                {
+                    "name": "Approve",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "X-User-Id",
+                                "value": "reviewer1"
+                            },
+                            {
+                                "key": "X-Workspace-Id",
+                                "value": "{{workspaceId}}"
+                            },
+                            {
+                                "key": "X-Actions",
+                                "value": "approval:decide"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"comment\":\"Looks good\"\n}"
+                        },
+                        "url": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/approval-requests/{{requestId}}/approve"
+                    }
+                },
+                {
+                    "name": "Reject",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "X-User-Id",
+                                "value": "reviewer1"
+                            },
+                            {
+                                "key": "X-Workspace-Id",
+                                "value": "{{workspaceId}}"
+                            },
+                            {
+                                "key": "X-Actions",
+                                "value": "approval:decide"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"reason\":\"Wrong content\"\n}"
+                        },
+                        "url": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/approval-requests/{{requestId}}/reject"
+                    }
+                },
+                {
+                    "name": "Cancel",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "X-User-Id",
+                                "value": "user_admin"
+                            },
+                            {
+                                "key": "X-Workspace-Id",
+                                "value": "{{workspaceId}}"
+                            },
+                            {
+                                "key": "X-Actions",
+                                "value": "approval:cancel"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"reason\":\"No longer needed\"\n}"
+                        },
+                        "url": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/approval-requests/{{requestId}}/cancel"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Negative cases",
+            "item": [
+                {
+                    "name": "Missing Headers",
+                    "request": {
+                        "method": "GET",
+                        "url": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/approval-requests"
+                    }
+                },
+                {
+                    "name": "Wrong Workspace",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "X-User-Id",
+                                "value": "user_admin"
+                            },
+                            {
+                                "key": "X-Workspace-Id",
+                                "value": "another_workspace"
+                            },
+                            {
+                                "key": "X-Actions",
+                                "value": "approval:read"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/approval-requests"
+                    }
+                },
+                {
+                    "name": "Missing Permission",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "X-User-Id",
+                                "value": "user_admin"
+                            },
+                            {
+                                "key": "X-Workspace-Id",
+                                "value": "{{workspaceId}}"
+                            },
+                            {
+                                "key": "X-Actions",
+                                "value": "approval:read"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"sourceType\":\"publication\",\n  \"sourceId\":\"1\",\n  \"title\":\"Test\",\n  \"reviewerUserIds\":[\"user2\"]\n}"
+                        },
+                        "url": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/approval-requests"
+                    }
+                },
+                {
+                    "name": "Invalid DTO",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "X-User-Id",
+                                "value": "user_admin"
+                            },
+                            {
+                                "key": "X-Workspace-Id",
+                                "value": "{{workspaceId}}"
+                            },
+                            {
+                                "key": "X-Actions",
+                                "value": "approval:create"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"sourceType\":\"INVALID\"\n}"
+                        },
+                        "url": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/approval-requests"
+                    }
+                }
+            ]
+        }
+    ]
+}
